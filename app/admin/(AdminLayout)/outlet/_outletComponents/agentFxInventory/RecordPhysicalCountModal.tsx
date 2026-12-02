@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button, Group, Modal, NumberInput, Textarea } from "@mantine/core";
@@ -56,11 +56,18 @@ export default function RecordPhysicalCountModal({
   const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<PhysicalCountFormValues | null>(null);
+  const [wasOpened, setWasOpened] = useState(opened);
+  if (opened !== wasOpened) {
+    setWasOpened(opened);
+    if (opened) {
+      setConfirmOpen(false);
+      setPendingValues(null);
+    }
+  }
   const {
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { errors },
   } = useForm<PhysicalCountFormValues>({
     resolver: zodResolver(physicalCountSchema),
@@ -73,8 +80,6 @@ export default function RecordPhysicalCountModal({
 
   useEffect(() => {
     if (opened) {
-      setConfirmOpen(false);
-      setPendingValues(null);
       reset({
         currency: "",
         countedAmount: undefined,
@@ -84,7 +89,7 @@ export default function RecordPhysicalCountModal({
     }
   }, [opened, reset]);
 
-  const selectedCurrency = watch("currency");
+  const selectedCurrency = useWatch({ control, name: "currency" });
   const currencyPrefix = CURRENCIES.find((currency) => currency.code === selectedCurrency)?.symbol;
 
   const recordCount = useCreateData(
