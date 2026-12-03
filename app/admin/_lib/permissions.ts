@@ -6,13 +6,20 @@ import type { UserPermission } from "@/app/admin/_lib/atoms/admin-auth-atom";
  *
  * A value of `null` means the route is open to all authenticated users.
  */
+export const FX_INVENTORY_MODULE = "FX_INVENTORY";
+
 export const ROUTE_PERMISSION_MAP: Record<string, string | null> = {
   "/admin/dashboard": "DASHBOARD",
   "/admin/transactions": "TRANSACTION",
   "/admin/transient-wallets": "TRANSIENT_WALLET",
   "/admin/settlement": "SETTLEMENT",
+  // FX inventory sub-routes are governed by FX_INVENTORY (longest prefix wins)
+  "/admin/settlement/disbursements": FX_INVENTORY_MODULE,
+  "/admin/settlement/lodgements": FX_INVENTORY_MODULE,
+  "/admin/settlement/disburse-cash": FX_INVENTORY_MODULE,
   "/admin/agent": "AGENT",
   "/admin/outlet": "OUTLET",
+  "/admin/outlet/agent-fx-inventory": FX_INVENTORY_MODULE,
   "/admin/customer": "CUSTOMER",
   "/admin/tickets": "INCIDENCE",
   "/admin/user-management": "USER_MANAGEMENT",

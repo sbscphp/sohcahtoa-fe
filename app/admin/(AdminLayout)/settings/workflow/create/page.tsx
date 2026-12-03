@@ -549,7 +549,7 @@ export default function CreateWorkflowPage() {
                     <Radio
                       value="rigid"
                       label="Rigid Linear Workflow process"
-                      description="Tasks follow a strict, step-by-step process with no deviations. Each step must be completed before moving to the next.Tasks follow a strict, step-by-step process with no deviations. Each step must be completed before moving to the next."
+                      description="Tasks follow a strict, step-by-step process with no deviations. Each step must be completed before moving to the next."
                       color="orange"
                       classNames={{
                         label: "text-sm font-semibold text-gray-900",

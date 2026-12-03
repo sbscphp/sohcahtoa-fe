@@ -15,6 +15,9 @@ import { ConfirmationModal } from "@/app/admin/_components/ConfirmationModal";
 import CurrencySelector from "@/app/admin/_components/CurrencySelector";
 import { CustomButton } from "@/app/admin/_components/CustomButton";
 import { SuccessModal } from "@/app/admin/_components/SuccessModal";
+import { UnauthorizedView } from "@/app/admin/_components/UnauthorizedView";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import type { Currency } from "@/app/admin/_lib/constants";
 import { getCurrencySymbol } from "@/app/admin/_lib/currency";
 import { adminApi } from "@/app/admin/_services/admin-api";
@@ -35,6 +38,7 @@ type DisburseCashFormValues = z.infer<typeof disburseCashSchema>;
 export default function DisburseCashPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { canCreate } = useModulePermissions(FX_INVENTORY_MODULE);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [successOpen, setSuccessOpen] = useState(false);
   const {
@@ -82,6 +86,10 @@ export default function DisburseCashPage() {
   const returnToInventory = () => {
     router.push(adminRoutes.adminSettlementFxInventory());
   };
+
+  if (!canCreate) {
+    return <UnauthorizedView />;
+  }
 
   const handleConfirm = () => {
     const values = getValues();

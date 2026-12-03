@@ -9,6 +9,8 @@ import { CustomButton } from "@/app/admin/_components/CustomButton";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
 import RowActionIcon from "@/app/admin/_components/RowActionIcon";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import type { FxInventoryDisbursementStatus } from "@/app/admin/_services/admin-api";
 import { adminRoutes } from "@/lib/adminRoutes";
 import {
@@ -38,6 +40,7 @@ const DISBURSEMENT_HEADERS = [
 
 export default function DisbursementTab({ agentId }: { agentId: string }) {
   const router = useRouter();
+  const { canCreate } = useModulePermissions(FX_INVENTORY_MODULE);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -140,13 +143,15 @@ export default function DisbursementTab({ agentId }: { agentId: string }) {
               aria-label="Filter by status"
             />
             <ExportButton onClick={handleExport} />
-            <CustomButton
-              buttonType="primary"
-              rightSection={<Plus size={16} />}
-              onClick={() => router.push(adminRoutes.adminSettlementDisburseCash())}
-            >
-              Disburse Cash
-            </CustomButton>
+            {canCreate ? (
+              <CustomButton
+                buttonType="primary"
+                rightSection={<Plus size={16} />}
+                onClick={() => router.push(adminRoutes.adminSettlementDisburseCash())}
+              >
+                Disburse Cash
+              </CustomButton>
+            ) : null}
           </Group>
         </Group>
         <DynamicTableSection
