@@ -8,6 +8,8 @@ import { useGetExportData } from "@/app/_lib/api/hooks";
 import { CustomButton } from "@/app/admin/_components/CustomButton";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import {
   adminApi,
   type FxInventoryAgentPositionRow,
@@ -69,6 +71,7 @@ function statusParam(filter: string | null): FxInventoryAgentPositionStatus | un
 }
 
 export default function InventoryPositionTab({ agentId }: { agentId: string }) {
+  const { canCreate } = useModulePermissions(FX_INVENTORY_MODULE);
   const [filter, setFilter] = useState<string | null>(null);
   const [period, setPeriod] = useState<FxPeriodFilters>({});
   const [countOpen, setCountOpen] = useState(false);
@@ -218,12 +221,14 @@ export default function InventoryPositionTab({ agentId }: { agentId: string }) {
               onClick={() => exportPosition.mutate()}
               loading={exportPosition.isPending}
             />
-            <CustomButton
-              buttonType="primary"
-              rightSection={<Plus size={16} />} 
-              onClick={() => setCountOpen(true)}>
-              Record Physical Count
-            </CustomButton>
+            {canCreate ? (
+              <CustomButton
+                buttonType="primary"
+                rightSection={<Plus size={16} />}
+                onClick={() => setCountOpen(true)}>
+                Record Physical Count
+              </CustomButton>
+            ) : null}
           </Group>
         </Group>
         <DynamicTableSection
@@ -239,11 +244,13 @@ export default function InventoryPositionTab({ agentId }: { agentId: string }) {
           }
         />
       </section>
-      <RecordPhysicalCountModal
-        agentId={agentId}
-        opened={countOpen}
-        onClose={() => setCountOpen(false)}
-      />
+      {canCreate ? (
+        <RecordPhysicalCountModal
+          agentId={agentId}
+          opened={countOpen}
+          onClose={() => setCountOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

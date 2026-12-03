@@ -24,6 +24,8 @@ import AgentTransactionsTable from "../_agentComponents/AgentTransactionsTable";
 import { useManagementLookups } from "../../user-management/hooks/useManagementLookups";
 import { CustomButton } from "@/app/admin/_components/CustomButton";
 import { adminRoutes } from "@/lib/adminRoutes";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 
 type AgentStatus = "Active" | "Deactivated" | "Pending";
 
@@ -52,6 +54,7 @@ const formatNaira = (amount: number): string =>
 export default function AgentDetailsPage() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { canView: canViewFxInventory } = useModulePermissions(FX_INVENTORY_MODULE);
   const params = useParams<{ id: string }>();
   const agentId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const {
@@ -326,7 +329,9 @@ export default function AgentDetailsPage() {
           </Stack>
 
           <Flex justify="flex-end" align="center" gap={"md"}>
-            <CustomButton buttonType="secondary" size="md" radius="xl" onClick={handleFxInventory}>FX Inventory</CustomButton>
+            {canViewFxInventory ? (
+              <CustomButton buttonType="secondary" size="md" radius="xl" onClick={handleFxInventory}>FX Inventory</CustomButton>
+            ) : null}
             <Menu position="bottom-end" shadow="md" width={160}>
               <Menu.Target>
                 <Button

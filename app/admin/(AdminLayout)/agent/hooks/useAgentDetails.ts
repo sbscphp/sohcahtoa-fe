@@ -12,11 +12,11 @@ interface AgentDetailsResponse {
   metadata?: Record<string, unknown> | null;
 }
 
-export function useAgentDetails(id?: string) {
+export function useAgentDetails(id?: string, options?: { enabled?: boolean }) {
   const query = useFetchSingleData<AgentDetailsResponse>(
     [...adminKeys.agent.detail(id ?? "")],
     () => adminApi.agent.getById(id!) as unknown as Promise<AgentDetailsResponse>,
-    !!id
+    !!id && (options?.enabled ?? true)
   );
 
   const apiError = query.error as ApiError | null;
