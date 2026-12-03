@@ -233,6 +233,7 @@ export default function AgentDetailsPage() {
   };
 
   const isCurrentlyActive = currentStatus === "Active";
+  const isPending = currentStatus === "Pending";
 
   const toggleStatusMutation = usePatchData(
     (payload: UpdateAgentStatusPayload) =>
@@ -241,9 +242,8 @@ export default function AgentDetailsPage() {
       onSuccess: async (_response, variables) => {
         notifications.show({
           title: "Status Updated",
-          message: `Agent has been ${
-            variables.isActive ? "reactivated" : "deactivated"
-          } successfully.`,
+          message: `Agent has been ${variables.isActive ? "reactivated" : "deactivated"
+            } successfully.`,
           color: "green",
         });
         setStatusOverride(variables.isActive ? "Active" : "Deactivated");
@@ -255,10 +255,10 @@ export default function AgentDetailsPage() {
           }),
           ...(agentId
             ? [
-                queryClient.invalidateQueries({
-                  queryKey: [...adminKeys.agent.detail(agentId)],
-                }),
-              ]
+              queryClient.invalidateQueries({
+                queryKey: [...adminKeys.agent.detail(agentId)],
+              }),
+            ]
             : []),
         ]);
       },
@@ -351,17 +351,18 @@ export default function AgentDetailsPage() {
                 <Menu.Item onClick={() => setEditModalOpened(true)}>
                   Edit
                 </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  onClick={() => {
-                    setStatusAction(
-                      isCurrentlyActive ? "deactivate" : "reactivate",
-                    );
-                    setStatusConfirmOpened(true);
-                  }}
-                >
-                  {isCurrentlyActive ? "Deactivate" : "Reactivate"}
-                </Menu.Item>
+                {!isPending && <>
+                  <Menu.Divider />
+                  <Menu.Item
+                    onClick={() => {
+                      setStatusAction(
+                        isCurrentlyActive ? "deactivate" : "reactivate",
+                      );
+                      setStatusConfirmOpened(true);
+                    }}
+                  >
+                    {isCurrentlyActive ? "Deactivate" : "Reactivate"}
+                  </Menu.Item></>}
               </Menu.Dropdown>
             </Menu>
           </Flex>
