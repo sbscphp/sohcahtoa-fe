@@ -12,13 +12,17 @@ import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import { useAgentDetails } from "../../../agent/hooks/useAgentDetails";
 import AgentFxInventoryDetail from "../../_outletComponents/AgentFxInventoryDetail";
 
+const AGENT_MODULE = "AGENT";
+
+// A tab is visible only when the user can view every module listed for it.
 const DETAIL_TABS = [
   // The overview tab reads from the agent API, so it follows AGENT access.
-  { value: "overview", label: "Overview", module: "AGENT" },
-  { value: "inventory-position", label: "Inventory Position", module: FX_INVENTORY_MODULE },
-  { value: "transactions", label: "Transactions", module: FX_INVENTORY_MODULE },
-  { value: "disbursement", label: "Disbursement", module: FX_INVENTORY_MODULE },
-  { value: "lodgment", label: "Cash Lodgment", module: FX_INVENTORY_MODULE },
+  { value: "overview", label: "Overview", modules: [AGENT_MODULE] },
+  { value: "inventory-position", label: "Inventory Position", modules: [FX_INVENTORY_MODULE] },
+  // Transactions combine FX inventory data with the agent transactions API.
+  { value: "transactions", label: "Transactions", modules: [FX_INVENTORY_MODULE, AGENT_MODULE] },
+  { value: "disbursement", label: "Disbursement", modules: [FX_INVENTORY_MODULE] },
+  { value: "lodgment", label: "Cash Lodgment", modules: [FX_INVENTORY_MODULE] },
 ] as const;
 
 type DetailTabId = (typeof DETAIL_TABS)[number]["value"];
@@ -28,7 +32,7 @@ export default function AgentFxInventoryDetailPage() {
   const agentId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { canView: canViewAgent } = useModulePermissions("AGENT");
+  const { canView: canViewAgent } = useModulePermissions(AGENT_MODULE);
   const { canView: canViewFxInventory } = useModulePermissions(FX_INVENTORY_MODULE);
   const { agent, isLoading, isNotFound } = useAgentDetails(agentId, {
     enabled: canViewAgent,
@@ -36,9 +40,11 @@ export default function AgentFxInventoryDetailPage() {
 
   const visibleTabs = useMemo(
     () =>
-      DETAIL_TABS.filter((tab) => (tab.module === "AGENT" ? canViewAgent : canViewFxInventory)).map(
-        ({ value, label }) => ({ value, label })
-      ),
+      DETAIL_TABS.filter((tab) =>
+        (tab.modules as readonly string[]).every((module) =>
+          module === AGENT_MODULE ? canViewAgent : canViewFxInventory
+        )
+      ).map(({ value, label }) => ({ value, label })),
     [canViewAgent, canViewFxInventory]
   );
 
