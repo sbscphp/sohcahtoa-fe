@@ -24,6 +24,8 @@ import AgentTransactionsTable from "../_agentComponents/AgentTransactionsTable";
 import { useManagementLookups } from "../../user-management/hooks/useManagementLookups";
 import { CustomButton } from "@/app/admin/_components/CustomButton";
 import { adminRoutes } from "@/lib/adminRoutes";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 
 type AgentStatus = "Active" | "Deactivated" | "Pending";
 
@@ -52,6 +54,7 @@ const formatNaira = (amount: number): string =>
 export default function AgentDetailsPage() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { canView: canViewFxInventory } = useModulePermissions(FX_INVENTORY_MODULE);
   const params = useParams<{ id: string }>();
   const agentId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const {
@@ -230,6 +233,7 @@ export default function AgentDetailsPage() {
   };
 
   const isCurrentlyActive = currentStatus === "Active";
+  const isPending = currentStatus === "Pending";
 
   const toggleStatusMutation = usePatchData(
     (payload: UpdateAgentStatusPayload) =>
@@ -238,9 +242,8 @@ export default function AgentDetailsPage() {
       onSuccess: async (_response, variables) => {
         notifications.show({
           title: "Status Updated",
-          message: `Agent has been ${
-            variables.isActive ? "reactivated" : "deactivated"
-          } successfully.`,
+          message: `Agent has been ${variables.isActive ? "reactivated" : "deactivated"
+            } successfully.`,
           color: "green",
         });
         setStatusOverride(variables.isActive ? "Active" : "Deactivated");
@@ -252,10 +255,10 @@ export default function AgentDetailsPage() {
           }),
           ...(agentId
             ? [
-                queryClient.invalidateQueries({
-                  queryKey: [...adminKeys.agent.detail(agentId)],
-                }),
-              ]
+              queryClient.invalidateQueries({
+                queryKey: [...adminKeys.agent.detail(agentId)],
+              }),
+            ]
             : []),
         ]);
       },
@@ -326,7 +329,9 @@ export default function AgentDetailsPage() {
           </Stack>
 
           <Flex justify="flex-end" align="center" gap={"md"}>
-            <CustomButton buttonType="secondary" size="md" radius="xl" onClick={handleFxInventory}>FX Inventory</CustomButton>
+            {canViewFxInventory ? (
+              <CustomButton buttonType="secondary" size="md" radius="xl" onClick={handleFxInventory}>FX Inventory</CustomButton>
+            ) : null}
             <Menu position="bottom-end" shadow="md" width={160}>
               <Menu.Target>
                 <Button
@@ -346,17 +351,18 @@ export default function AgentDetailsPage() {
                 <Menu.Item onClick={() => setEditModalOpened(true)}>
                   Edit
                 </Menu.Item>
-                <Menu.Divider />
-                <Menu.Item
-                  onClick={() => {
-                    setStatusAction(
-                      isCurrentlyActive ? "deactivate" : "reactivate",
-                    );
-                    setStatusConfirmOpened(true);
-                  }}
-                >
-                  {isCurrentlyActive ? "Deactivate" : "Reactivate"}
-                </Menu.Item>
+                {!isPending && <>
+                  <Menu.Divider />
+                  <Menu.Item
+                    onClick={() => {
+                      setStatusAction(
+                        isCurrentlyActive ? "deactivate" : "reactivate",
+                      );
+                      setStatusConfirmOpened(true);
+                    }}
+                  >
+                    {isCurrentlyActive ? "Deactivate" : "Reactivate"}
+                  </Menu.Item></>}
               </Menu.Dropdown>
             </Menu>
           </Flex>

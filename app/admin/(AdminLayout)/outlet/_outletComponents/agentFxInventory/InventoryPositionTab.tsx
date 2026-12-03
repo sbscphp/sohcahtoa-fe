@@ -5,8 +5,11 @@ import { Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import type { ApiError, ApiResponse } from "@/app/_lib/api/client";
 import { useGetExportData } from "@/app/_lib/api/hooks";
+import { CustomButton } from "@/app/admin/_components/CustomButton";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import {
   adminApi,
   type FxInventoryAgentPositionRow,
@@ -26,6 +29,8 @@ import {
   VARIANCE_COLOR,
   type FxPeriodFilters,
 } from "./detailShared";
+import RecordPhysicalCountModal from "./RecordPhysicalCountModal";
+import { Plus } from "lucide-react";
 
 const POSITION_HEADERS = [
   { label: "Currency", key: "currency" },
@@ -45,7 +50,7 @@ type PositionViewRow =
   | { kind: "total"; row: FxInventoryAgentPositionRow; flaggedCount: number };
 
 function positionStatus(variance: number | null | undefined): PositionStatus {
-  return typeof variance === "number" ? "Variance" : "Reconciled";
+  return typeof variance === "number" && variance !== 0 ? "Variance" : "Reconciled";
 }
 
 function toAmountCell(amount: number | null | undefined, currency: string): AmountCell {
@@ -66,8 +71,10 @@ function statusParam(filter: string | null): FxInventoryAgentPositionStatus | un
 }
 
 export default function InventoryPositionTab({ agentId }: { agentId: string }) {
+  const { canCreate } = useModulePermissions(FX_INVENTORY_MODULE);
   const [filter, setFilter] = useState<string | null>(null);
   const [period, setPeriod] = useState<FxPeriodFilters>({});
+  const [countOpen, setCountOpen] = useState(false);
   const status = statusParam(filter);
   const params = useMemo(
     () => ({
@@ -87,6 +94,8 @@ export default function InventoryPositionTab({ agentId }: { agentId: string }) {
     if (isError || !position) return [];
 
     const rows = Array.isArray(position.rows) ? position.rows : [];
+    if (rows.length === 0) return [];
+
     const flaggedCount = rows.filter((row) => positionStatus(row.variance) === "Variance").length;
 
     return [
@@ -212,6 +221,14 @@ export default function InventoryPositionTab({ agentId }: { agentId: string }) {
               onClick={() => exportPosition.mutate()}
               loading={exportPosition.isPending}
             />
+            {canCreate ? (
+              <CustomButton
+                buttonType="primary"
+                rightSection={<Plus size={16} />}
+                onClick={() => setCountOpen(true)}>
+                Record Physical Count
+              </CustomButton>
+            ) : null}
           </Group>
         </Group>
         <DynamicTableSection
@@ -227,6 +244,13 @@ export default function InventoryPositionTab({ agentId }: { agentId: string }) {
           }
         />
       </section>
+      {canCreate ? (
+        <RecordPhysicalCountModal
+          agentId={agentId}
+          opened={countOpen}
+          onClose={() => setCountOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

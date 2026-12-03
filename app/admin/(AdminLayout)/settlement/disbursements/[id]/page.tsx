@@ -12,7 +12,9 @@ import { CustomButton } from "@/app/admin/_components/CustomButton";
 import EmptySection from "@/app/admin/_components/EmptySection";
 import LoadingState from "@/app/admin/_components/LoadingState";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
 import { adminUserAtom } from "@/app/admin/_lib/atoms/admin-auth-atom";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import {
   adminApi,
   type ApproveFxInventoryDisbursementPayload,
@@ -46,6 +48,7 @@ export default function ViewDisbursementPage() {
   const id = params.id;
   const queryClient = useQueryClient();
   const adminUser = useAtomValue(adminUserAtom);
+  const { canEdit } = useModulePermissions(FX_INVENTORY_MODULE);
   const [takeActionOpen, setTakeActionOpen] = useState(false);
   const { detail, isLoading, isError } = useFxInventoryDisbursement(id, {
     adminUserId: adminUser?.id,
@@ -157,7 +160,7 @@ export default function ViewDisbursementPage() {
         approvalState={detail.approvalState}
         stages={detail.stages}
         activities={detail.activities}
-        canAct={detail.canAct}
+        canAct={detail.canAct && canEdit}
         onApprove={async (reason) => {
           await approveDisbursement.mutateAsync({ reason });
         }}

@@ -9,6 +9,8 @@ import { adminKeys } from "@/app/_lib/api/query-keys";
 import EmptySection from "@/app/admin/_components/EmptySection";
 import LoadingState from "@/app/admin/_components/LoadingState";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import {
   adminApi,
   type ConfirmFxInventoryLodgmentPayload,
@@ -41,6 +43,7 @@ export default function ViewLodgmentPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const queryClient = useQueryClient();
+  const { canEdit } = useModulePermissions(FX_INVENTORY_MODULE);
   const { detail, isLoading, isError } = useFxInventoryLodgment(id);
 
   const refreshLodgment = () => {
@@ -110,7 +113,7 @@ export default function ViewLodgmentPage() {
           </div>
         </div>
         <LodgmentTakeAction
-          canAct={detail.rawStatus === "PENDING_VERIFICATION"}
+          canAct={detail.rawStatus === "PENDING_VERIFICATION" && canEdit}
           agentName={detail.agentName}
           currency={detail.currency}
           returnedAmount={detail.statedAmount ?? 0}

@@ -10,6 +10,8 @@ import { CustomButton } from "@/app/admin/_components/CustomButton";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
 import RowActionIcon from "@/app/admin/_components/RowActionIcon";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
+import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import { adminRoutes } from "@/lib/adminRoutes";
 import type {
   FxInventoryDisbursementStatus,
@@ -95,6 +97,7 @@ function TimestampCell({ date, time }: { date: string; time: string }) {
 
 export default function FxInventoryHistory() {
   const router = useRouter();
+  const { canCreate } = useModulePermissions(FX_INVENTORY_MODULE);
   const [historyTab, setHistoryTab] = useState<HistoryTab>("disbursement");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -283,13 +286,15 @@ export default function FxInventoryHistory() {
             Export
           </Button>
 
-          <CustomButton
-            buttonType="primary"
-            rightSection={<Plus size={16} />}
-            onClick={() => router.push(adminRoutes.adminSettlementDisburseCash())}
-          >
-            Disburse Cash
-          </CustomButton>
+          {canCreate ? (
+            <CustomButton
+              buttonType="primary"
+              rightSection={<Plus size={16} />}
+              onClick={() => router.push(adminRoutes.adminSettlementDisburseCash())}
+            >
+              Disburse Cash
+            </CustomButton>
+          ) : null}
         </Group>
       </Group>
 

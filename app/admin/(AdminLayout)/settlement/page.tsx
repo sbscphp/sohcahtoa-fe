@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { HeaderTabs } from "../../_components/HeaderTabs";
+import { UnauthorizedView } from "../../_components/UnauthorizedView";
+import { useModulePermissions } from "../../_hooks/useModulePermissions";
 import { useSetHeaderContent } from "../../_hooks/useSetHeaderContent";
+import { FX_INVENTORY_MODULE } from "../../_lib/permissions";
 import FxInventoryView from "./_components/FxInventoryView";
 import SettlementDashboard from "./SettlementDashboard";
 
@@ -14,48 +17,56 @@ const SETTLEMENT_TABS = [
 
 export type SettlementTabId = (typeof SETTLEMENT_TABS)[number]["value"];
 
-const VALID_TAB_VALUES = SETTLEMENT_TABS.map((tab) => tab.value) as string[];
-
-function resolveTab(param: string | null): SettlementTabId {
-  if (param && VALID_TAB_VALUES.includes(param)) return param as SettlementTabId;
-  return "overview";
-}
-
 export default function SettlementPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const activeTab = resolveTab(searchParams.get("tab"));
+  const { canView: canViewSettlement } = useModulePermissions("SETTLEMENT");
+  const { canView: canViewFxInventory } = useModulePermissions(FX_INVENTORY_MODULE);
+
+  const visibleTabs = useMemo(
+    () =>
+      SETTLEMENT_TABS.filter((tab) =>
+        tab.value === "overview" ? canViewSettlement : canViewFxInventory
+      ),
+    [canViewSettlement, canViewFxInventory]
+  );
+
+  const tabParam = searchParams.get("tab");
+  const firstTab = visibleTabs[0]?.value;
+  const activeTab: SettlementTabId | undefined =
+    visibleTabs.find((tab) => tab.value === tabParam)?.value ?? firstTab;
 
   useEffect(() => {
-    const tabParam = searchParams.get("tab");
-    const resolved = resolveTab(tabParam);
-
-    if (tabParam !== resolved) {
-      router.replace(`?tab=${resolved}`);
+    if (activeTab && tabParam !== activeTab) {
+      router.replace(`?tab=${activeTab}`);
     }
-  }, [searchParams, router]);
+  }, [tabParam, activeTab, router]);
 
   const handleTabChange = useCallback(
     (value: string) => {
-      const tab = value as SettlementTabId;
-      if (tab === activeTab) return;
-      router.push(`?tab=${tab}`);
+      if (value === activeTab) return;
+      router.push(`?tab=${value}`);
     },
     [activeTab, router]
   );
 
   const headerContent = useMemo(
-    () => (
-      <HeaderTabs
-        value={activeTab}
-        onChange={handleTabChange}
-        tabs={[...SETTLEMENT_TABS]}
-      />
-    ),
-    [activeTab, handleTabChange]
+    () =>
+      activeTab ? (
+        <HeaderTabs
+          value={activeTab}
+          onChange={handleTabChange}
+          tabs={[...visibleTabs]}
+        />
+      ) : null,
+    [activeTab, handleTabChange, visibleTabs]
   );
 
   useSetHeaderContent(headerContent);
+
+  if (!activeTab) {
+    return <UnauthorizedView />;
+  }
 
   return (
     <div className="space-y-4">
