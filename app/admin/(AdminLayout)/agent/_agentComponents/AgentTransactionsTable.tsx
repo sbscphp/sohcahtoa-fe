@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Group, Select, Text, TextInput } from "@mantine/core";
 import { Search } from "lucide-react";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
@@ -131,11 +131,14 @@ export default function AgentTransactionsTable({
   const [debouncedSearch] = useDebouncedValue(search, 300);
   const [statusFilter, setStatusFilter] = useState<string | null>("All");
   const [page, setPage] = useState(1);
+  const [appliedDateRange, setAppliedDateRange] = useState({ dateFrom, dateTo });
   const pageSize = 20;
 
-  useEffect(() => {
+  if (appliedDateRange.dateFrom !== dateFrom || appliedDateRange.dateTo !== dateTo) {
+    setAppliedDateRange({ dateFrom, dateTo });
     setPage(1);
-  }, [dateFrom, dateTo]);
+  }
+
   const queryParams: AgentTransactionQueryParams = useMemo(() => {
     const uiStatus =
       !statusFilter || statusFilter === "All"

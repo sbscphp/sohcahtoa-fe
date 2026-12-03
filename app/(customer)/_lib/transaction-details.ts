@@ -19,6 +19,7 @@ export const TRANSACTION_STATUS_LABELS = {
   REJECTED: "Rejected",
   CANCELLED: "Cancelled",
   AWAITING_DISBURSEMENT: "Awaiting disbursement",
+  REFUNDED: "Refunded",
 } as const;
 
 export type TransactionStatus = keyof typeof TRANSACTION_STATUS_LABELS;
@@ -40,6 +41,7 @@ export const TRANSACTION_STATUS_FILTER_ORDER = [
   "PENDING_RECORD_VALIDATION",
   "COMPLETED",
   "REJECTED",
+  "REFUNDED",
   "CANCELLED",
 ] as const satisfies readonly TransactionStatus[];
 
