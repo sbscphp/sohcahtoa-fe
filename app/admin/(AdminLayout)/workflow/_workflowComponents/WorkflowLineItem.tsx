@@ -49,8 +49,9 @@ export const DISBURSEMENT_WORKFLOW_TYPE_OPTIONS = [
 ] as const;
 export const FX_CASH_DISBURSEMENT_WORKFLOW_TYPE_OPTIONS = [
   "Operations Review",
-  "Operations Approval",
-  "Cash Disbursement Confirmation",
+  "Control Review",
+  "ED/COO",
+  "MD"
 ] as const;
 export const REFUND_WORKFLOW_TYPE_OPTIONS = ["Refund approval", "Internal Control review", "Refund disbursement confirmation"] as const;
 
