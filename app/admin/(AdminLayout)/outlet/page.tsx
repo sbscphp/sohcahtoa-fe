@@ -10,11 +10,13 @@ import { FX_INVENTORY_MODULE } from "../../_lib/permissions";
 // import FranchiseSection from "./_outletComponents/FranchiseSection";
 import BranchSection from "./_outletComponents/BranchSection";
 import AgentFxInventorySection from "./_outletComponents/AgentFxInventorySection";
+import TotalFxInventorySection from "./_outletComponents/TotalFxInventorySection";
 
 const OUTLET_TABS = [
   // { value: "franchise", label: "Franchise" },
   { value: "branches", label: "Branches" },
   { value: "agent-fx-inventory", label: "Agent FX Inventory" },
+  { value: "total-fx-inventory", label: "Total FX Inventory" },
 ] as const;
 
 export type OutletTabId = (typeof OUTLET_TABS)[number]["value"];
@@ -75,6 +77,7 @@ export default function OutletPage() {
       {/* {activeTab === "franchise" ? <FranchiseSection /> : <BranchSection />} */}
       {activeTab === "branches" && <BranchSection />}
       {activeTab === "agent-fx-inventory" && <AgentFxInventorySection />}
+      {activeTab === "total-fx-inventory" && <TotalFxInventorySection />}
     </div>
   );
 }
