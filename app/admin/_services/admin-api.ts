@@ -2846,6 +2846,19 @@ export const adminApi = {
         { params }
       ),
 
+    exportLodgments: async (params?: FxInventoryLodgmentsListParams) => {
+      const response = await apiClient.get<Blob | string>(
+        API_ENDPOINTS.admin.fxInventory.lodgmentsExport,
+        { params }
+      );
+
+      if (response instanceof Blob) {
+        return response;
+      }
+
+      return new Blob([response], { type: "text/csv;charset=utf-8;" });
+    },
+
     getLodgment: (id: string) =>
       apiClient.get<ApiResponse<FxInventoryLodgmentDetail>>(
         API_ENDPOINTS.admin.fxInventory.lodgmentById(id)
@@ -2868,6 +2881,19 @@ export const adminApi = {
         API_ENDPOINTS.admin.fxInventory.disbursements,
         { params }
       ),
+
+    exportDisbursements: async (params?: FxInventoryDisbursementsListParams) => {
+      const response = await apiClient.get<Blob | string>(
+        API_ENDPOINTS.admin.fxInventory.disbursementsExport,
+        { params }
+      );
+
+      if (response instanceof Blob) {
+        return response;
+      }
+
+      return new Blob([response], { type: "text/csv;charset=utf-8;" });
+    },
 
     createDisbursement: (body: CreateFxInventoryDisbursementPayload) =>
       apiClient.post<ApiResponse<unknown>>(
