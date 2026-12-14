@@ -8,7 +8,8 @@ import { ListFilter, Search } from "lucide-react";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
 import RowActionIcon from "@/app/admin/_components/RowActionIcon";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
-import type { FxInventoryLodgmentStatus } from "@/app/admin/_services/admin-api";
+import { useCsvExport } from "@/app/admin/_hooks/useCsvExport";
+import { adminApi, type FxInventoryLodgmentStatus } from "@/app/admin/_services/admin-api";
 import { adminRoutes } from "@/lib/adminRoutes";
 import {
   FX_INVENTORY_LODGMENT_PAGE_SIZE,
@@ -22,7 +23,6 @@ import {
   ExportButton,
   InventoryOverview,
   TimestampCell,
-  downloadCsv,
   type FxPeriodFilters,
 } from "./detailShared";
 
@@ -88,22 +88,18 @@ export default function LodgmentTab({ agentId }: { agentId: string }) {
     />,
   ];
 
-  const handleExport = () => {
-    const dateStamp = new Date().toISOString().slice(0, 10);
-    downloadCsv(
-      `agent-fx-lodgments-${dateStamp}.csv`,
-      ["Reference", "Currency", "Amount Lodged", "Updated Amount", "Date", "Time", "Status"],
-      lodgments.map((row) => [
-        row.reference,
-        row.currency,
-        row.amountLodged,
-        row.updatedAmount ?? "-",
-        row.date,
-        row.time,
-        row.status,
-      ])
-    );
-  };
+  const exportLodgments = useCsvExport(
+    () =>
+      adminApi.fxInventory.exportLodgments({
+        search: searchQuery,
+        status,
+        agentId,
+        currency: period.currency,
+        dateFrom: period.dateFrom,
+        dateTo: period.dateTo,
+      }),
+    { filenamePrefix: "agent-fx-lodgments", errorTitle: "Export Lodgments Failed" }
+  );
 
   return (
     <div className="space-y-4">
@@ -143,7 +139,10 @@ export default function LodgmentTab({ agentId }: { agentId: string }) {
               rightSection={<ListFilter size={16} />}
               aria-label="Filter by status"
             />
-            <ExportButton onClick={handleExport} />
+            <ExportButton
+              onClick={() => exportLodgments.mutate()}
+              loading={exportLodgments.isPending}
+            />
           </Group>
         </Group>
         <DynamicTableSection

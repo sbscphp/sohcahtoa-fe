@@ -297,11 +297,14 @@ export const API_ENDPOINTS = {
     },
     fxInventory: {
       stats: "/api/admin/fx-inventory/stats",
+      summary: "/api/admin/fx-inventory/summary",
       lodgments: "/api/admin/fx-inventory/lodgments",
+      lodgmentsExport: "/api/admin/fx-inventory/lodgments/export",
       lodgmentById: (id: string) => `/api/admin/fx-inventory/lodgments/${id}`,
       confirmLodgment: (id: string) => `/api/admin/fx-inventory/lodgments/${id}/confirm`,
       rejectLodgment: (id: string) => `/api/admin/fx-inventory/lodgments/${id}/reject`,
       disbursements: "/api/admin/fx-inventory/disbursements",
+      disbursementsExport: "/api/admin/fx-inventory/disbursements/export",
       disbursementApproval: (id: string) =>
         `/api/admin/fx-inventory/disbursements/${id}/approval`,
       approveDisbursement: (id: string) =>

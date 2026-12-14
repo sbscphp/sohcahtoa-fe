@@ -1375,6 +1375,34 @@ export type FxInventoryAgentOverviewParams = {
   dateTo?: string;
 };
 
+export type FxInventorySummaryParams = {
+  currency?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export interface FxInventorySummaryBranch {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  totalBalance: number;
+  hqBalance: number;
+  agentBalance: number;
+  agentCount: number;
+}
+
+export interface FxInventorySummaryCurrency {
+  currency: string;
+  totalBalance: number;
+  hqBalance: number;
+  agentBalance: number;
+  branches: FxInventorySummaryBranch[];
+}
+
+export interface FxInventorySummary {
+  currencies: FxInventorySummaryCurrency[];
+}
+
 export interface FxInventoryAgentOverview {
   agentId: string;
   agentName: string;
@@ -1531,6 +1559,7 @@ export type FxInventoryDisbursementsListParams = Record<
   search?: string;
   status?: FxInventoryDisbursementStatus;
   agentId?: string;
+  branchId?: string;
   currency?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -2817,6 +2846,19 @@ export const adminApi = {
         { params }
       ),
 
+    exportLodgments: async (params?: FxInventoryLodgmentsListParams) => {
+      const response = await apiClient.get<Blob | string>(
+        API_ENDPOINTS.admin.fxInventory.lodgmentsExport,
+        { params }
+      );
+
+      if (response instanceof Blob) {
+        return response;
+      }
+
+      return new Blob([response], { type: "text/csv;charset=utf-8;" });
+    },
+
     getLodgment: (id: string) =>
       apiClient.get<ApiResponse<FxInventoryLodgmentDetail>>(
         API_ENDPOINTS.admin.fxInventory.lodgmentById(id)
@@ -2839,6 +2881,19 @@ export const adminApi = {
         API_ENDPOINTS.admin.fxInventory.disbursements,
         { params }
       ),
+
+    exportDisbursements: async (params?: FxInventoryDisbursementsListParams) => {
+      const response = await apiClient.get<Blob | string>(
+        API_ENDPOINTS.admin.fxInventory.disbursementsExport,
+        { params }
+      );
+
+      if (response instanceof Blob) {
+        return response;
+      }
+
+      return new Blob([response], { type: "text/csv;charset=utf-8;" });
+    },
 
     createDisbursement: (body: CreateFxInventoryDisbursementPayload) =>
       apiClient.post<ApiResponse<unknown>>(
@@ -2881,6 +2936,12 @@ export const adminApi = {
 
       return new Blob([response], { type: "text/csv;charset=utf-8;" });
     },
+
+    getSummary: (params?: FxInventorySummaryParams) =>
+      apiClient.get<ApiResponse<FxInventorySummary>>(
+        API_ENDPOINTS.admin.fxInventory.summary,
+        { params }
+      ),
 
     getAgentOverview: (agentId: string, params?: FxInventoryAgentOverviewParams) =>
       apiClient.get<ApiResponse<FxInventoryAgentOverview>>(

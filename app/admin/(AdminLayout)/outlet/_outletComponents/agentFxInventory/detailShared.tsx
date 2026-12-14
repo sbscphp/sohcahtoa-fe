@@ -29,23 +29,6 @@ export type FxPeriodFilters = {
   dateTo?: string;
 };
 
-function escapeCsv(value: string) {
-  return `"${value.replaceAll('"', '""')}"`;
-}
-
-export function downloadCsv(filename: string, headers: string[], rows: string[][]) {
-  const csv = [headers, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\n");
-  const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(objectUrl);
-}
-
 export function AmountText({ value, strong = false }: { value: AmountCell; strong?: boolean }) {
   return (
     <Text

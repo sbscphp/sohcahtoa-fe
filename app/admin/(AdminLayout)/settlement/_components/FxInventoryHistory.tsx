@@ -10,12 +10,14 @@ import { CustomButton } from "@/app/admin/_components/CustomButton";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
 import RowActionIcon from "@/app/admin/_components/RowActionIcon";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import { useCsvExport } from "@/app/admin/_hooks/useCsvExport";
 import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
 import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
 import { adminRoutes } from "@/lib/adminRoutes";
-import type {
-  FxInventoryDisbursementStatus,
-  FxInventoryLodgmentStatus,
+import {
+  adminApi,
+  type FxInventoryDisbursementStatus,
+  type FxInventoryLodgmentStatus,
 } from "@/app/admin/_services/admin-api";
 import {
   FX_INVENTORY_DISBURSEMENT_PAGE_SIZE,
@@ -51,25 +53,6 @@ const LODGMENT_HEADERS = [
   { label: "Status", key: "status" },
   { label: "Action", key: "action" },
 ];
-
-function escapeCsv(value: string) {
-  return `"${value.replaceAll('"', '""')}"`;
-}
-
-function downloadCsv(filename: string, headers: string[], rows: string[][]) {
-  const csv = [headers, ...rows]
-    .map((row) => row.map(escapeCsv).join(","))
-    .join("\n");
-  const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(objectUrl);
-}
 
 function AgentCell({ name, agentId }: { name: string; agentId: string }) {
   return (
@@ -192,56 +175,25 @@ export default function FxInventoryHistory() {
     />,
   ];
 
-  const handleExport = () => {
-    const dateStamp = new Date().toISOString().slice(0, 10);
+  const exportDisbursements = useCsvExport(
+    () =>
+      adminApi.fxInventory.exportDisbursements({
+        search: searchQuery,
+        status: disbursementStatus,
+      }),
+    { filenamePrefix: "fx-inventory-disbursements", errorTitle: "Export Disbursements Failed" }
+  );
 
-    if (historyTab === "disbursement") {
-      downloadCsv(
-        `fx-inventory-disbursements-${dateStamp}.csv`,
-        [
-          "Agent",
-          "Agent ID",
-          "Amount Disbursed",
-          "Date",
-          "Time",
-          "Workflow Stage",
-          "Status",
-        ],
-        disbursements.map((row) => [
-          row.agentName,
-          row.agentId,
-          row.amount,
-          row.date,
-          row.time,
-          row.workflowStage,
-          row.status,
-        ])
-      );
-      return;
-    }
+  const exportLodgments = useCsvExport(
+    () =>
+      adminApi.fxInventory.exportLodgments({
+        search: searchQuery,
+        status: lodgmentStatus,
+      }),
+    { filenamePrefix: "fx-inventory-lodgments", errorTitle: "Export Lodgments Failed" }
+  );
 
-    downloadCsv(
-      `fx-inventory-lodgments-${dateStamp}.csv`,
-      [
-        "Agent",
-        "Agent ID",
-        "Amount Lodged",
-        "Updated Amount",
-        "Date",
-        "Time",
-        "Status",
-      ],
-      lodgments.map((row) => [
-        row.agentName,
-        row.agentId,
-        row.amountLodged,
-        row.updatedAmount ?? "-",
-        row.date,
-        row.time,
-        row.status,
-      ])
-    );
-  };
+  const activeExport = historyTab === "disbursement" ? exportDisbursements : exportLodgments;
 
   return (
     <div className="rounded-2xl bg-white p-5 shadow-sm">
@@ -281,7 +233,9 @@ export default function FxInventoryHistory() {
             color="#E36C2F"
             radius="xl"
             rightSection={<Upload size={16} />}
-            onClick={handleExport}
+            onClick={() => activeExport.mutate()}
+            loading={activeExport.isPending}
+            disabled={activeExport.isPending}
           >
             Export
           </Button>

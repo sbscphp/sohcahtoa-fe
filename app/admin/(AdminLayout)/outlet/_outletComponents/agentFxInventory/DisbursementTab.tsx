@@ -11,7 +11,8 @@ import RowActionIcon from "@/app/admin/_components/RowActionIcon";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
 import { useModulePermissions } from "@/app/admin/_hooks/useModulePermissions";
 import { FX_INVENTORY_MODULE } from "@/app/admin/_lib/permissions";
-import type { FxInventoryDisbursementStatus } from "@/app/admin/_services/admin-api";
+import { useCsvExport } from "@/app/admin/_hooks/useCsvExport";
+import { adminApi, type FxInventoryDisbursementStatus } from "@/app/admin/_services/admin-api";
 import { adminRoutes } from "@/lib/adminRoutes";
 import {
   FX_INVENTORY_DISBURSEMENT_PAGE_SIZE,
@@ -24,7 +25,6 @@ import {
   ExportButton,
   InventoryOverview,
   TimestampCell,
-  downloadCsv,
   type FxPeriodFilters,
 } from "./detailShared";
 
@@ -87,22 +87,18 @@ export default function DisbursementTab({ agentId }: { agentId: string }) {
     />,
   ];
 
-  const handleExport = () => {
-    const dateStamp = new Date().toISOString().slice(0, 10);
-    downloadCsv(
-      `agent-fx-disbursements-${dateStamp}.csv`,
-      ["Reference", "Currency", "Amount Disbursed", "Date", "Time", "Workflow Stage", "Status"],
-      disbursements.map((row) => [
-        row.reference,
-        row.currency,
-        row.amount,
-        row.date,
-        row.time,
-        row.workflowStage,
-        row.status,
-      ])
-    );
-  };
+  const exportDisbursements = useCsvExport(
+    () =>
+      adminApi.fxInventory.exportDisbursements({
+        search: searchQuery,
+        status,
+        agentId,
+        currency: period.currency,
+        dateFrom: period.dateFrom,
+        dateTo: period.dateTo,
+      }),
+    { filenamePrefix: "agent-fx-disbursements", errorTitle: "Export Disbursements Failed" }
+  );
 
   return (
     <div className="space-y-4">
@@ -142,7 +138,10 @@ export default function DisbursementTab({ agentId }: { agentId: string }) {
               rightSection={<ListFilter size={16} />}
               aria-label="Filter by status"
             />
-            <ExportButton onClick={handleExport} />
+            <ExportButton
+              onClick={() => exportDisbursements.mutate()}
+              loading={exportDisbursements.isPending}
+            />
             {canCreate ? (
               <CustomButton
                 buttonType="primary"
