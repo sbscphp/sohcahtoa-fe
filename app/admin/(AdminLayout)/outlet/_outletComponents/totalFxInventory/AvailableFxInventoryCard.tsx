@@ -75,7 +75,7 @@ export default function AvailableFxInventoryCard({
               }
               maxDate={new Date()}
               valueFormat="YYYY-MM-DD"
-              placeholder="Last 7 Days"
+              placeholder="Select date range"
             />
           </div>
         </Group>
