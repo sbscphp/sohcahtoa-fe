@@ -297,6 +297,7 @@ export const API_ENDPOINTS = {
     },
     fxInventory: {
       stats: "/api/admin/fx-inventory/stats",
+      summary: "/api/admin/fx-inventory/summary",
       lodgments: "/api/admin/fx-inventory/lodgments",
       lodgmentById: (id: string) => `/api/admin/fx-inventory/lodgments/${id}`,
       confirmLodgment: (id: string) => `/api/admin/fx-inventory/lodgments/${id}/confirm`,

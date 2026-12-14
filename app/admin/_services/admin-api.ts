@@ -1375,6 +1375,34 @@ export type FxInventoryAgentOverviewParams = {
   dateTo?: string;
 };
 
+export type FxInventorySummaryParams = {
+  currency?: string;
+  dateFrom?: string;
+  dateTo?: string;
+};
+
+export interface FxInventorySummaryBranch {
+  branchId: string;
+  branchName: string;
+  branchCode: string;
+  totalBalance: number;
+  hqBalance: number;
+  agentBalance: number;
+  agentCount: number;
+}
+
+export interface FxInventorySummaryCurrency {
+  currency: string;
+  totalBalance: number;
+  hqBalance: number;
+  agentBalance: number;
+  branches: FxInventorySummaryBranch[];
+}
+
+export interface FxInventorySummary {
+  currencies: FxInventorySummaryCurrency[];
+}
+
 export interface FxInventoryAgentOverview {
   agentId: string;
   agentName: string;
@@ -1531,6 +1559,7 @@ export type FxInventoryDisbursementsListParams = Record<
   search?: string;
   status?: FxInventoryDisbursementStatus;
   agentId?: string;
+  branchId?: string;
   currency?: string;
   dateFrom?: string;
   dateTo?: string;
@@ -2881,6 +2910,12 @@ export const adminApi = {
 
       return new Blob([response], { type: "text/csv;charset=utf-8;" });
     },
+
+    getSummary: (params?: FxInventorySummaryParams) =>
+      apiClient.get<ApiResponse<FxInventorySummary>>(
+        API_ENDPOINTS.admin.fxInventory.summary,
+        { params }
+      ),
 
     getAgentOverview: (agentId: string, params?: FxInventoryAgentOverviewParams) =>
       apiClient.get<ApiResponse<FxInventoryAgentOverview>>(

@@ -452,6 +452,8 @@ export const adminKeys = {
   fxInventory: {
     all: ["admin", "fx-inventory"] as const,
     stats: () => [...adminKeys.fxInventory.all, "stats"] as const,
+    summary: (params?: { currency?: string; dateFrom?: string; dateTo?: string }) =>
+      [...adminKeys.fxInventory.all, "summary", params] as const,
     lodgments: (params?: {
       page?: number;
       limit?: number;

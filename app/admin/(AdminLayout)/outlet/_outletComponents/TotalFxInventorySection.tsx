@@ -3,21 +3,28 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Group, Select, Text, TextInput } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import { ListFilter, Search } from "lucide-react";
 import DynamicTableSection from "@/app/admin/_components/DynamicTableSection";
 import RowActionIcon from "@/app/admin/_components/RowActionIcon";
 import { StatusBadge } from "@/app/admin/_components/StatusBadge";
+import type { FxInventoryDisbursementStatus } from "@/app/admin/_services/admin-api";
 import { adminRoutes } from "@/lib/adminRoutes";
-import type { AgentFxDisbursementRow } from "../_data/agentFxInventoryMock";
-import { TOTAL_FX_DISBURSEMENTS } from "../_data/totalFxInventoryMock";
+import {
+  FX_INVENTORY_DISBURSEMENT_PAGE_SIZE,
+  FX_INVENTORY_DISBURSEMENT_STATUS_OPTIONS,
+  useFxInventoryDisbursements,
+  type FxInventoryDisbursementRow,
+} from "../../settlement/hooks/useFxInventoryDisbursements";
 import {
   CurrencyLabel,
   ExportButton,
   TimestampCell,
   downloadCsv,
-  paginate,
 } from "./agentFxInventory/detailShared";
-import AvailableFxInventoryCard from "./totalFxInventory/AvailableFxInventoryCard";
+import AvailableFxInventoryCard, {
+  type TotalFxFilters,
+} from "./totalFxInventory/AvailableFxInventoryCard";
 
 const DISBURSEMENT_HEADERS = [
   { label: "Reference", key: "reference" },
@@ -29,29 +36,41 @@ const DISBURSEMENT_HEADERS = [
   { label: "Action", key: "action" },
 ];
 
-const STATUS_FILTER_OPTIONS = ["Pending", "Approved", "Rejected"];
-
 export default function TotalFxInventorySection() {
   const router = useRouter();
+  // Shared by the summary donut and the disbursement table. Currency is always set.
+  const [filters, setFilters] = useState<TotalFxFilters>({ currency: "USD" });
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [debouncedSearch] = useDebouncedValue(search, 350);
+  const searchQuery = debouncedSearch.trim() || undefined;
+  const status =
+    statusFilter !== "All" ? (statusFilter as FxInventoryDisbursementStatus) : undefined;
 
-  // TODO: replace client-side filtering of mock rows with the disbursements API hook.
-  const filtered = useMemo(() => {
-    const keyword = search.trim().toLowerCase();
-    return TOTAL_FX_DISBURSEMENTS.filter((row) => {
-      if (statusFilter && row.status !== statusFilter) return false;
-      if (!keyword) return true;
-      return [row.reference, row.currency, row.amount, row.workflowStage].some((value) =>
-        value.toLowerCase().includes(keyword)
-      );
-    });
-  }, [search, statusFilter]);
+  const queryParams = useMemo(
+    () => ({
+      page,
+      limit: FX_INVENTORY_DISBURSEMENT_PAGE_SIZE,
+      search: searchQuery,
+      status,
+      currency: filters.currency,
+      dateFrom: filters.dateFrom,
+      dateTo: filters.dateTo,
+    }),
+    [filters, page, searchQuery, status]
+  );
 
-  const { rows, totalPages, currentPage } = paginate(filtered, page);
+  const { disbursements, isLoading, isFetching, isError, totalPages } =
+    useFxInventoryDisbursements(queryParams);
+  const pageCount = Math.max(totalPages, 1);
 
-  const renderRow = (item: AgentFxDisbursementRow) => [
+  const updateFilters = (next: Partial<TotalFxFilters>) => {
+    setFilters((current) => ({ ...current, ...next }));
+    setPage(1);
+  };
+
+  const renderRow = (item: FxInventoryDisbursementRow) => [
     <Text key="reference" size="sm" fw={500}>
       {item.reference}
     </Text>,
@@ -66,7 +85,6 @@ export default function TotalFxInventorySection() {
     <StatusBadge key="status" status={item.status} />,
     <RowActionIcon
       key="action"
-      // TODO: mock IDs won't resolve until the API is integrated.
       onClick={() => router.push(adminRoutes.adminSettlementDisbursementDetails(item.id))}
     />,
   ];
@@ -76,7 +94,7 @@ export default function TotalFxInventorySection() {
     downloadCsv(
       `total-fx-disbursements-${dateStamp}.csv`,
       ["Reference", "Currency", "Amount Disbursed", "Date", "Time", "Workflow Stage", "Status"],
-      filtered.map((row) => [
+      disbursements.map((row) => [
         row.reference,
         row.currency,
         row.amount,
@@ -90,7 +108,11 @@ export default function TotalFxInventorySection() {
 
   return (
     <div className="space-y-4">
-      <AvailableFxInventoryCard />
+      <AvailableFxInventoryCard
+        filters={filters}
+        onCurrencyChange={(currency) => updateFilters({ currency })}
+        onDateRangeChange={(dateFrom, dateTo) => updateFilters({ dateFrom, dateTo })}
+      />
 
       <section className="rounded-lg bg-white p-5">
         <Group justify="space-between" wrap="wrap" mb="md">
@@ -112,15 +134,13 @@ export default function TotalFxInventorySection() {
             <Select
               value={statusFilter}
               onChange={(value) => {
-                setStatusFilter(value);
+                setStatusFilter(value ?? "All");
                 setPage(1);
               }}
-              data={STATUS_FILTER_OPTIONS}
-              placeholder="Filter By"
-              clearable
+              data={FX_INVENTORY_DISBURSEMENT_STATUS_OPTIONS}
               radius="xl"
               w={150}
-              rightSection={statusFilter ? undefined : <ListFilter size={16} />}
+              rightSection={<ListFilter size={16} />}
               aria-label="Filter by status"
             />
             <ExportButton onClick={handleExport} />
@@ -128,18 +148,22 @@ export default function TotalFxInventorySection() {
         </Group>
         <DynamicTableSection
           headers={DISBURSEMENT_HEADERS}
-          data={rows}
-          loading={false}
+          data={isError ? [] : disbursements}
+          loading={isLoading || isFetching}
           renderItems={renderRow}
-          emptyTitle="No Disbursements Found"
-          emptyMessage="There are currently no disbursements to display."
+          emptyTitle={isError ? "Could not load disbursements" : "No Disbursements Found"}
+          emptyMessage={
+            isError
+              ? "Something went wrong while loading disbursements. Try again."
+              : "There are currently no disbursements to display."
+          }
           pagination={
-            filtered.length > 0
+            !isError && disbursements.length > 0
               ? {
-                  page: currentPage,
-                  totalPages,
-                  onNext: () => setPage(Math.min(currentPage + 1, totalPages)),
-                  onPrevious: () => setPage(Math.max(currentPage - 1, 1)),
+                  page,
+                  totalPages: pageCount,
+                  onNext: () => setPage((value) => Math.min(value + 1, pageCount)),
+                  onPrevious: () => setPage((value) => Math.max(value - 1, 1)),
                   onPageChange: setPage,
                 }
               : undefined
