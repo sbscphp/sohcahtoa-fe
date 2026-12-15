@@ -9,7 +9,7 @@ import {
 } from "@/app/admin/_services/admin-api";
 import { formatCurrency } from "@/app/utils/helper/formatCurrency";
 
-export const FX_INVENTORY_LODGMENT_PAGE_SIZE = 20;
+export const FX_INVENTORY_LODGMENT_PAGE_SIZE = 10;
 
 export const FX_INVENTORY_LODGMENT_STATUS_OPTIONS = [
   { value: "All", label: "Filter By" },

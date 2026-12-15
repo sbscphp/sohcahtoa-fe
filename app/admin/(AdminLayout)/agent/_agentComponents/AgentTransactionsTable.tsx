@@ -34,6 +34,8 @@ interface AgentTransactionsTableProps {
   agentId: string;
   dateFrom?: string;
   dateTo?: string;
+  /** Rows per page sent as `limit`. Defaults to 20. */
+  pageSize?: number;
 }
 
 interface ApiTransactionItem {
@@ -125,6 +127,7 @@ export default function AgentTransactionsTable({
   agentId,
   dateFrom,
   dateTo,
+  pageSize = 20,
 }: AgentTransactionsTableProps) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -132,7 +135,6 @@ export default function AgentTransactionsTable({
   const [statusFilter, setStatusFilter] = useState<string | null>("All");
   const [page, setPage] = useState(1);
   const [appliedDateRange, setAppliedDateRange] = useState({ dateFrom, dateTo });
-  const pageSize = 20;
 
   if (appliedDateRange.dateFrom !== dateFrom || appliedDateRange.dateTo !== dateTo) {
     setAppliedDateRange({ dateFrom, dateTo });

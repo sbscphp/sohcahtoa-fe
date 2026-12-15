@@ -7,7 +7,7 @@ import {
   type FxInventoryAgentsListParams,
 } from "@/app/admin/_services/admin-api";
 
-export const FX_INVENTORY_AGENTS_PAGE_SIZE = 20;
+export const FX_INVENTORY_AGENTS_PAGE_SIZE = 10;
 
 export interface FxInventoryAgentRow {
   agentId: string;
