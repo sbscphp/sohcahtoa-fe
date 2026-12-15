@@ -14,6 +14,7 @@ export default function TransactionsTab({ agentId }: { agentId: string }) {
         agentId={agentId}
         dateFrom={period.dateFrom}
         dateTo={period.dateTo}
+        pageSize={10}
       />
     </div>
   );
