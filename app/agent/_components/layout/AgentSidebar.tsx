@@ -12,6 +12,7 @@ import {
   Settings,
   Users,
   Building2,
+  WalletCards,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,6 +30,7 @@ const menuItems = [
   { icon: CreditCard, label: "Transactions", href: "/agent/transactions" },
   { icon: Building2, label: "FX Inventory", href: "/agent/fx-inventory" },
   { icon: Users, label: "Customer Management", href: "/agent/customer-management" },
+  { icon: WalletCards, label: "Card Issuance", href: "/agent/card-issuance" },
   { icon: Calculator, label: "Rate Calculator", href: "/agent/rate-calculator" },
   { icon: LifeBuoy, label: "Support", href: "/agent/support" },
   { icon: Settings, label: "Settings", href: "/agent/settings" },

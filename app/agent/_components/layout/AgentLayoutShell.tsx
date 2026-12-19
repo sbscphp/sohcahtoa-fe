@@ -83,6 +83,9 @@ function AgentLayoutShellContent({ children }: { children: React.ReactNode }) {
     }
     if (pathname?.startsWith("/agent/transactions")) return "Transactions";
     if (pathname?.startsWith("/agent/fx-inventory")) return "FX Inventory";
+    if (pathname?.startsWith("/agent/card-issuance")) {
+      return pathname === "/agent/card-issuance" ? "Card Issuance" : "View Issued Card";
+    }
     if (pathname?.startsWith("/agent/customer-management")) {
       if (
         pathname.includes("/customer-management/") &&
