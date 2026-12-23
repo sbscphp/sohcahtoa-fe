@@ -124,6 +124,13 @@ export const API_ENDPOINTS = {
     ledger: "/api/customer/wallet/ledger",
   },
 
+  cards: {
+    list: "/api/customer/cards",
+    getById: (cardId: string) => `/api/customer/cards/${encodeURIComponent(cardId)}`,
+    block: (cardId: string) => `/api/customer/cards/${encodeURIComponent(cardId)}/block`,
+    unblock: (cardId: string) => `/api/customer/cards/${encodeURIComponent(cardId)}/unblock`,
+  },
+
   bankAccounts: {
     list: "/api/customer/bank-accounts",
     banks: "/api/customer/bank-accounts/banks",
